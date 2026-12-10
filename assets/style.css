@@ -313,3 +313,63 @@ body {
     --surface: #1e1e1e;
   }
 }
+
+/* ── Bucket grid: what changes (rows) x when it changes (columns) ── */
+.article-wrap table.bucket-grid { width: 100%; margin: 2rem 0 .5rem; border-collapse: separate; border-spacing: 6px;
+  font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; table-layout: fixed; }
+.bucket-grid th, .bucket-grid td { border: 0; padding: 0; background: none; text-align: left; vertical-align: top; }
+.bucket-grid thead th { font-size: 14px; font-weight: 600; text-align: center; padding-bottom: 4px; color: var(--ink); }
+.bucket-grid thead th:first-child { width: 24%; text-align: left; vertical-align: bottom; }
+.bg-axis { font-size: 11px; font-weight: 400; color: var(--muted); }
+.bg-sub { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.bucket-grid tbody th { padding: 8px 4px; }
+.bucket-grid tbody th a { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--ink); text-decoration: none; }
+.bucket-grid tbody th a:hover { color: var(--accent); text-decoration: underline; }
+.bg-num { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.bucket-grid tbody td { padding: 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+.bucket-grid tbody td.bg-empty { background: none; border-style: dashed; }
+.bg-chip { display: block; margin: 4px 0; padding: 3px 8px; text-align: center; border: 1px solid var(--rule);
+  border-radius: 999px; background: var(--paper); color: var(--ink); }
+.bg-chip.bg-own { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.bucket-grid tfoot td { padding: 12px 14px; border: 1px dashed var(--accent); border-radius: 8px; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.bucket-grid tfoot .bg-num { display: inline; margin-right: 4px; }
+.bucket-grid tfoot a { font-weight: 600; color: var(--accent); }
+.article-wrap p.bg-note { margin: 0 0 2rem; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: var(--muted); }
+/* Phones: each bucket becomes a block; empty cells drop out, filled cells keep their column name. */
+@media (max-width: 600px) {
+  .bucket-grid, .bucket-grid tbody, .bucket-grid tfoot, .bucket-grid tr, .bucket-grid th, .bucket-grid td { display: block; width: auto; }
+  .bucket-grid thead { display: none; }
+  .bucket-grid tbody tr { margin-bottom: 14px; }
+  .bucket-grid tbody td.bg-empty { display: none; }
+  .bucket-grid tbody td { margin-top: 6px; }
+  .bucket-grid tbody td::before { content: attr(data-label); display: block; font-size: 11px; color: var(--muted); }
+  .bg-chip { display: inline-block; margin: 4px 4px 0 0; }
+}
+
+/* ── Prose: shared article body. Opt in with class="article-wrap prose".
+   Pages without .prose keep their own inline styles, so nothing existing changes. ── */
+.prose h2 { font-size: 22px; margin: 40px 0 14px; letter-spacing: -.01em; }
+.prose h3 { font-size: 18px; margin: 28px 0 10px; }
+.prose p { margin: 0 0 18px; font-size: 17px; line-height: 1.75; }
+.prose ul, .prose ol { margin: 0 0 18px 24px; font-size: 17px; line-height: 1.75; }
+.prose li { margin-bottom: 6px; }
+.prose li > ul, .prose li > ol { margin-top: 6px; margin-bottom: 0; }
+.prose blockquote { border-left: 3px solid var(--accent); margin: 24px 0; padding: 4px 0 4px 20px; font-style: italic; color: var(--muted); }
+.prose pre { background: var(--surface); border-radius: 4px; padding: 16px; overflow-x: auto; margin: 24px 0; }
+.prose code { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 14px; background: var(--surface); padding: 2px 6px; border-radius: 3px; }
+.prose pre code { background: none; padding: 0; font-size: 13px; }
+.prose figure { margin: 28px 0; }
+.prose figure img { max-width: 100%; height: auto; border-radius: 4px; }
+.prose figcaption { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; }
+.prose a, .prose a:visited { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 40px 0; }
+.prose table:not(.bucket-grid) { width: 100%; margin: 8px 0 28px; border-collapse: collapse;
+  font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 1.5; }
+.prose table:not(.bucket-grid) th { text-align: left; font-weight: 600; font-size: 12px; text-transform: uppercase;
+  letter-spacing: .04em; color: var(--muted); border-bottom: 2px solid var(--ink); padding: 8px 10px 8px 0; vertical-align: bottom; }
+.prose table:not(.bucket-grid) td { border-bottom: 1px solid var(--rule); padding: 10px 10px 10px 0; vertical-align: top; }
+.prose table:not(.bucket-grid) td:first-child { font-weight: 600; }
+@media (max-width: 600px) {
+  .prose table:not(.bucket-grid) { display: block; overflow-x: auto; }
+  .prose table:not(.bucket-grid) th, .prose table:not(.bucket-grid) td { min-width: 140px; }
+}
