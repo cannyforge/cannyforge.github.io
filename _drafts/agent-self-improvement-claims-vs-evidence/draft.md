@@ -1,6 +1,6 @@
 ---
 title: "Agent Self-Improvement Frameworks: Claims vs Evidence"
-date: 2026-12-09
+date: 2026-12-10
 category: Agent Systems
 tags: [self-improvement, evals, prompt-optimization, agent-harness, rlvr, tracing]
 description: "Self-improving agent frameworks sorted into five buckets by what they change, with a look at how each bucket holds up once you check the evidence, and a short list of ways to use them in a real system."
@@ -8,11 +8,11 @@ slug: agent-self-improvement-claims-vs-evidence
 # template: simple | tier1 | custom  (custom = HTML already hand-built in cannyforge-site)
 template: simple
 # status: draft | verified  (set to verified once every number is checked against sources.md)
-status: draft
+status: verified
 # Ownership gates — publish.py refuses to publish until these are filled (see tools/voice.md)
-my_take: ""          # e.g. "A self-improvement loop is only as trustworthy as the thing that decides a change helped."
-own_evidence: ""     # e.g. CannyForge v0.3.1 benchmark runs; building runtime learning and hitting the grader problem first-hand
-public_sources: ""   # "yes" once confirmed nothing comes from confidential work
+my_take: "Sort out the plumbing first; after that, self-improvement is only as good as what tells you a change helped."
+own_evidence: "Building CannyForge runtime learning (v0.3.1 benchmark), and seeing the model boundary once the tooling was fixed."
+public_sources: yes
 ---
 
 <!-- SOURCES: sources.md (same folder) -->
