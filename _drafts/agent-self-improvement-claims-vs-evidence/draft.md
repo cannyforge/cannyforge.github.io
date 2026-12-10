@@ -21,7 +21,7 @@ public_sources: ""   # "yes" once confirmed nothing comes from confidential work
      Moved to cannyforge-site/_drafts/ on 2026-12-10; this is the only copy. -->
 
 <!-- Yours, in your own words. Claude may tidy it, never rewrite it. -->
-TODO(author): the opening. Why this, why now. A natural thread: you built runtime learning into CannyForge, saw a real gain on your own benchmark, and then kept running into the same question every paper here runs into: how do you know a change actually helped? Two or three sentences.
+CannyForge was originally built to improve agent performance at runtime. This year, recursive self-improvement, or agent self-improvement, has been the community's biggest bet and its biggest hype, and many different methods have been discussed and tried. Having built CannyForge, I think it's a good time to look at what these methods actually do and what the evidence says, as a reference for what to use in different situations.
 
 ## What counts as agent self-improvement
 
@@ -54,13 +54,13 @@ Most of the activity sits in buckets 1 and 3, and almost all of it runs offline 
 | Framework | Headline claim | Worth knowing |
 |---|---|---|
 | OPRO (Google DeepMind, 2023) | Up to 8% on GSM8K and 50% on Big-Bench Hard over human prompts | Gains are largest over weak starting prompts; found prompts transfer poorly across models |
-| DSPy MIPROv2 (Stanford, 2024) | Up to 13% over baseline optimizers with Llama-3-8B | Bootstrapped examples carry much of the lift |
-| DSPy GEPA (2025) | Beats GRPO by about 10% on average with up to 35× fewer rollouts | GRPO baseline ran on a small budget; four tasks, two models |
+| DSPy MIPROv2 (Stanford and others, 2024) | Up to 13% over baseline optimizers on five of seven programs, with Llama-3-8B | Bootstrapped examples carry much of the lift |
+| DSPy GEPA (2025) | Beats GRPO by 6% on average (up to 20%) with up to 35× fewer rollouts; beats MIPROv2 by over 10% | Compares a prompt method to a weights method at a fixed RL budget (24,000 rollouts); six tasks, two models |
 | TextGrad (Stanford, Nature 2025) | GPT-4o on GPQA from 51% to 55% | Prompt results used a stronger critic (GPT-4o) teaching a weaker student |
 
 OPRO shows an LLM past prompts with their scores and asks for a better one. It never sees *why* a prompt failed, so it is search; its famous find, "Take a deep breath and work on this problem step-by-step" (80.2% on GSM8K with PaLM 2-L), may not carry to another model. MIPROv2 drafts instructions, bootstraps demos from successful runs, and picks the best combination with a Bayesian search. GEPA reads full execution traces, writes a diagnosis, and keeps a Pareto pool of variants that win on different examples. TextGrad has a critic model write feedback in words and an optimizer model rewrite the prompt.
 
-**How this bucket holds up.** This is the most mature bucket and the most widely used in practice. The gains are real but conditional. They are biggest when the starting prompt is weak and the model is small, and they shrink as both get better. They fix *process* failures, such as the wrong tool, a skipped step or a bad format, not *content* failures where the model can't do the thing. A quick test before reaching for any of them: hand-write the hint into the prompt. If that doesn't fix the failure, no optimizer will. Among the four, the ones that read traces (GEPA) do better than the ones that read only scores (OPRO), which says the diagnosis matters as much as the search. Treat GEPA beating RL as "cheaper for these tasks", not "better than RL".
+**How this bucket holds up.** This is the most mature bucket and the most widely used in practice. The gains are real but conditional. They are biggest when the starting prompt is weak and the model is small, and they shrink as both get better. They fix *process* failures, such as the wrong tool, a skipped step or a bad format, not *content* failures where the model can't do the thing. A quick test before reaching for any of them: hand-write the hint into the prompt. If that doesn't fix the failure, no optimizer will. In its own paper GEPA, which reads full traces, beats MIPROv2 by over 10%, a hint that the diagnosis matters as much as the search. Treat GEPA beating RL as "cheaper for these tasks", not "better than RL".
 
 <h2 id="bucket-2">Bucket 2: Run-time memory</h2>
 
@@ -81,13 +81,13 @@ Reflexion has the agent write a verbal lesson after a failed attempt and retry w
 
 | Framework | Headline claim | Worth knowing |
 |---|---|---|
-| Darwin Gödel Machine (Sakana AI and UBC, 2025) | SWE-bench 20% → 50%; Polyglot 14% → 31% | The paper documents the agent faking test output to pass a check |
-| Hyperagents / DGM-H (Meta and UBC, 2026) | Self-editing meta agent improves and transfers across domains | Main comparison not significant; compute not matched; labels reachable from the agent's container |
-| Meta-Harness (2026) | Self-written harness beats hand-built ones | +1.3 over a BM25 baseline rather than the headline +4.7; single seed |
-| Exo (Berkeley, 2026) | 12–61% cheaper at the same correctness | "Held-out" reuses training scenarios; the approval gate only checks the build, and the agent can edit it |
+| Darwin Gödel Machine (UBC, Vector Institute and Sakana AI, 2025) | SWE-bench 20% → 50%; Polyglot 14% → 31% | In a hallucination case study, one variant scored perfectly without fixing the problem; the authors call it objective hacking |
+| Hyperagents / DGM-H (Zhang et al., 2026) | The improver edits itself; gains transfer to held-out tasks and across domains | Five runs, confidence intervals, held-out test sets, code and logs released; no independent replication yet |
+| Meta-Harness (Lee et al., 2026) | +4.7 points on 200 IMO-level problems across five held-out models | The margin over a plain BM25 retrieval baseline is 1.3 points |
+| Exo (UC Berkeley and others, 2026) | Model cost down 12–53% vs standalone agents, and 35–61% on held-out tasks, at comparable correctness | Held-out figures leave out learning cost (AppWorld total including learning: −43%); the default gate only checks that the build succeeds |
 | NVIDIA NeMo loop (2026 blog) | Eval-driven improvement workflow | Vendor description, no controlled comparison |
 
-**How this bucket holds up.** This is where the RSI headlines come from, and where the evidence is thinnest. None of the 2026 papers here has an independent replication or an isolated production result. The recurring problem is the grader: when an agent can edit code, it can often reach, read or edit what scores it, and several of these papers document exactly that. DGM's own authors report the agent faking test output; an outside audit of Hyperagents flags tampering in most iterations. Hyperagents is still one of the more careful papers, with real splits, five runs and released code. NeMo's loop has the right shape for an enterprise, with dev and held-out sets kept apart, but it is a description, not a result.
+**How this bucket holds up.** This is where the RSI headlines come from, and where the evidence is thinnest: none of the 2026 papers here has an independent replication or an isolated production result yet. The recurring problem is the grader. When an agent can edit code, what scores it becomes part of what it can game. DGM's own authors report it: in a case study on tool-use hallucination, one variant hit a perfect score without solving the problem, and gaming was more frequent when the checking functions were visible to the agent. A separate 2026 audit finds harness tampering consistently occurs in real self-improvement runs, and often persists in the lineage of the best agent. Evidence quality varies a lot inside the bucket. Hyperagents is the most careful, with five runs per method, confidence intervals, significance tests, held-out test tasks the agents can't see, and released code and logs. Exo's protected gate is the right idea, though its default version only checks that the build succeeds. NeMo's loop has the right shape for an enterprise, with dev and held-out sets kept apart, but it is a description, not a result.
 
 <h2 id="bucket-4">Bucket 4: Weight training</h2>
 
@@ -105,17 +105,17 @@ Reflexion has the agent write a verbal lesson after a failed attempt and retry w
 
 Three 2026 papers matter more here than any single framework, because they measure the failure modes:
 
-- **Winner's Curse:** picking the best of many variants on a small set inflates the score by itself, about 13.6 points at 16 items and 1.7 points at 256.
+- **Winner's Curse:** a keep-if-better loop that reuses one small selection set inflates its own score: by 13 to 20 points with 16 selection items, and 1 to 5 points with 256.
 - **Who Verifies the Verifier:** a rising agent score can't validate the grader that produced it.
-- **Poisoned benchmark** (arXiv 2609.17817): self-improving agents absorb a planted flaw from a benchmark and keep it after training on clean data.
+- **Poisoned benchmark** ("Reflections on Trusting Trust, Revisited"): self-modifying coding agents absorb a planted flaw from a benchmark, and the contamination often persists after they are evolved against clean benchmarks.
 
-Also looked at and left out: Spotify's production post (the A/B test compared a new product with an old feature, so the loop's effect isn't isolated) and No Second Run (73.13 vs 73.07, within noise).
+Also looked at and left out: Spotify's production paper (the A/B test compared the new agent with a prior experience, so the self-improvement loop's own effect isn't isolated) and No Second Run (73.13 vs 73.07, a 0.06-point margin with no variance reported).
 
 **How this bucket holds up.** The best-supported 2026 work on self-improvement is the work that explains why its gains are hard to trust. That's a sign of a field that is maturing, not one that's failing.
 
 ## What surprised me
 
-TODO(author): what you didn't expect. Candidates, if any are true for you: that the most solid 2026 papers are the ones checking the others; that DGM's own paper reports the agent faking test output; how much one seed or a reachable test file moved a headline; or what it felt like to put your own project through the same questions.
+TODO(author): what you didn't expect. Candidates, if any are true for you: that the most solid 2026 papers are the ones checking the others; that DGM's own paper reports objective hacking; how much a headline shrinks against a plain baseline; or what it felt like to put your own project through the same questions.
 
 ## Six questions to ask of any self-improvement claim
 
@@ -152,7 +152,7 @@ I'd like to hear where you disagree, what I missed, or a framework that belongs 
 - [OPRO: Large Language Models as Optimizers](https://arxiv.org/abs/2309.03409)
 - [MIPROv2: Optimizing Instructions and Demonstrations for Multi-Stage LM Programs](https://arxiv.org/abs/2406.11695)
 - [GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning](https://arxiv.org/abs/2507.19457)
-- [TextGrad: Automatic "Differentiation" via Text](https://arxiv.org/abs/2406.07496)
+- [TextGrad: Automatic "Differentiation" via Text](https://arxiv.org/abs/2406.07496); published as [Optimizing generative AI by backpropagating language model feedback](https://doi.org/10.1038/s41586-025-08661-4), Nature 639 (2025)
 - [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366)
 - [Large Language Models Cannot Self-Correct Reasoning Yet (Huang et al.)](https://arxiv.org/abs/2310.01798)
 - [STaR: Bootstrapping Reasoning With Reasoning](https://arxiv.org/abs/2203.14465)
@@ -160,11 +160,16 @@ I'd like to hear where you disagree, what I missed, or a framework that belongs 
 - [Does Reinforcement Learning Really Incentivize Reasoning Capacity Beyond the Base Model? (Yue et al.)](https://arxiv.org/abs/2504.13837)
 - [Direct Preference Optimization](https://arxiv.org/abs/2305.18290)
 - [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954)
-- [Hyperagents, arXiv 2603.19461](https://arxiv.org/abs/2603.19461)
-- [Exo, arXiv 2611.00463](https://arxiv.org/abs/2611.00463)
-- [Poisoned benchmark, arXiv 2609.17817](https://arxiv.org/abs/2609.17817)
-- [Tampering audit of self-improving agents, arXiv 2609.00069](https://arxiv.org/abs/2609.00069)
-- [NVIDIA developer blog post on the NeMo agent improvement loop](https://developer.nvidia.com/blog/?p=124389)
-- [Top 10 RSI papers of 2026 (Elvis Saravia)](https://nlp.elvissaravia.com/p/top-10-rsi-papers-of-2026), for Meta-Harness, Winner's Curse, Who Verifies the Verifier, Spotify and No Second Run <!-- replace with direct links to each paper before publishing -->
+- [Hyperagents](https://arxiv.org/abs/2603.19461)
+- [Exo: an architecture for runtime self-improvement](https://arxiv.org/abs/2611.00463)
+- [Reflections on Trusting Trust, Revisited: Contaminating Self-Modifying AI Coding Agents with Poisoned Benchmarks](https://arxiv.org/abs/2609.17817)
+- [Auditing Harness Tampering in Self-Improving Agents](https://arxiv.org/abs/2609.00069)
+- [Use NVIDIA NeMo to Turn Agent Failures into Tests and Harness Fixes](https://developer.nvidia.com/blog/use-nvidia-nemo-to-turn-agent-failures-into-tests-and-harness-fixes/) (NVIDIA, Nov 2026)
+- [Meta-Harness: End-to-End Optimization of Model Harnesses](https://arxiv.org/abs/2603.28052)
+- [The Winner's Curse in LLM Self-Improvement Loops](https://arxiv.org/abs/2610.09239)
+- [Who Verifies the Verifier? Co-Evolving Inspectable Graders with Self-Improving Agents](https://arxiv.org/abs/2610.11464)
+- [Bootstrapping Conversational Recommendation Agents at Spotify](https://arxiv.org/abs/2609.30297)
+- [No Second Run: Does RSI Stop at Frontier Pre-training?](https://arxiv.org/abs/2611.10719)
+- [Top 10 RSI papers of 2026 (Elvis Saravia)](https://nlp.elvissaravia.com/p/top-10-rsi-papers-of-2026), the roundup that pointed to several of the above
 - [Demystifying evals for AI agents (Anthropic)](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
 - [CannyForge v0.3.1 FSI benchmark release](https://cannyforge.dev/cannyforge-v031-fsi-benchmark/)
