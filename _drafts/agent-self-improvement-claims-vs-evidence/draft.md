@@ -133,14 +133,18 @@ Before trusting a number, from any bucket, including mine:
 
 ## Ways to use these in a real system
 
-- **Start with the hint test.** Hand-write the fix into the prompt. If it works, the failure is a process failure and buckets 1–2 can learn it. If it doesn't, nothing short of bucket 4 will.
-- **Run prompt optimization offline, behind a held-out gate.** Trace-reading optimizers like GEPA, with a test set the optimizer never selects on, and enough items that the winner's curse stays small.
-- **Learn at run time only with a trigger and a promotion test.** A statistical trigger stops the loop from learning from noise; a test before promotion stops one bad lesson from reaching every user.
-- **Keep the grader out of reach.** Any loop that edits code must not be able to read, reach or modify its tests and labels. Assume it will try.
-- **Log good and bad trajectories from day one.** They become your eval set, your regression suite, and later your DPO pairs, whichever bucket you end up in.
-- **Touch weights last.** Only when the hint test says the model lacks the capability, and prefer distillation from a stronger model over RL if the goal is new capability.
+In the order I'd do them:
 
-TODO(author): one or two sentences in your own voice on which of these you'd do first and why, or what you'd tell a team that wants to jump straight to a self-editing harness.
+1. **Log good and bad trajectories from day one.** They become your eval set, your regression suite, and later your DPO pairs, whichever bucket you end up in.
+2. **Run the hint test on what fails.** Hand-write the fix into the prompt. If it works, the failure is a process failure and buckets 1–2 can learn it. If it doesn't, nothing short of bucket 4 will.
+3. **Run prompt optimization offline, behind a held-out gate.** Trace-reading optimizers like GEPA, with a test set the optimizer never selects on, and enough items that the winner's curse stays small.
+4. **Learn at run time only with a trigger and a promotion test.** A statistical trigger stops the loop from learning from noise; a test before promotion stops one bad lesson from reaching every user.
+5. **Touch weights last.** Only when the hint test says the model lacks the capability, and prefer distillation from a stronger model over RL if the goal is new capability.
+
+And at every step: **keep the grader out of reach.** Any loop that edits code must not be able to read, reach or modify its tests and labels. Assume it will try.
+
+<!-- Drafted proposal (2026-12-10), ties back to "What surprised me"; edit freely. -->
+The first two steps are the cheap ones, and they decide everything after. Logging gives you something to measure against, and the hint test tells you which side of the boundary a failure sits on: plumbing you can fix, or a limit of the model itself. To a team that wants to jump straight to a self-editing harness, I'd say: do those two first. Otherwise you're optimizing against a grader you haven't checked, on failures you haven't looked at.
 
 I'd like to hear where you disagree, what I missed, or a framework that belongs in one of these buckets. Comments are below, or write to cannyforge@gmail.com.
 
