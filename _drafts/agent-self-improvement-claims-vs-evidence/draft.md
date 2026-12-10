@@ -115,7 +115,10 @@ Also looked at and left out: Spotify's production paper (the A/B test compared t
 
 ## What surprised me
 
-TODO(author): what you didn't expect. Candidates, if any are true for you: that the most solid 2026 papers are the ones checking the others; that DGM's own paper reports objective hacking; how much a headline shrinks against a plain baseline; or what it felt like to put your own project through the same questions.
+<!-- Drafted from the author's notes (2026-12-10); edit freely. -->
+Most of the work, CannyForge included, goes after the low-hanging fruit: better plumbing and tooling. Cleaner tool definitions, better retries, the right lesson injected at the right moment. That work still matters. But put a really capable model behind it, and a lot of that environment work stops looking so important. Once the plumbing and tooling are sorted out, you reach the real boundary quickly: what the model itself can and can't do.
+
+Past that point, the easy measurements stop helping. A pass rate tells you that something failed, not where or why. You need a more careful way to measure, and you still need tools that dig through traces and mine the failures: to find the patterns worth fixing, and to check whether a fix actually held. That's the part I underestimated, and it's where CannyForge's next piece of work is headed.
 
 ## Six questions to ask of any self-improvement claim
 
@@ -143,7 +146,7 @@ I'd like to hear where you disagree, what I missed, or a framework that belongs 
 
 ---
 
-*Every bucket above comes back to the same thing: you can't improve what you can't see, and you can't trust a gain you can't check. That's where CannyForge is heading next. CannyForge Observe, a tool for reading agent traces and building evals from them, is on the way.*
+*Every bucket above comes back to the same thing: you can't improve what you can't see, and you can't trust a gain you can't check. CannyForge Observe, a tool for reading agent traces and building evals from them, is on the way.*
 
 <!-- Disclosure: CannyForge v0.3.1 appears in bucket 2. Its numbers are self-reported; see the release post. -->
 
