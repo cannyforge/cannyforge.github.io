@@ -7,6 +7,13 @@
     <language>en-us</language>
     <atom:link href="https://cannyforge.dev/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Agent Self-Improvement Frameworks: Claims vs Evidence</title>
+      <link>https://cannyforge.dev/agent-self-improvement-claims-vs-evidence/</link>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Self-improving agent frameworks sorted into five buckets by what they change, with a look at how each bucket holds up once you check the evidence, and a short list of ways to use them in a real system.</description>
+      <guid isPermaLink="true">https://cannyforge.dev/agent-self-improvement-claims-vs-evidence/</guid>
+    </item>
+    <item>
       <title>Teaching Machines to Decide: RL Simulation and the Reward-Hacking Trap</title>
       <link>https://cannyforge.dev/teaching-machines-to-decide-rl-simulation/</link>
       <pubDate>Wed, 15 Jul 2026 00:00:00 +0000</pubDate>

@@ -2,11 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://cannyforge.dev/</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://cannyforge.dev/about.html</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://cannyforge.dev/agent-self-improvement-claims-vs-evidence/</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://cannyforge.dev/teaching-machines-to-decide-rl-simulation/</loc>

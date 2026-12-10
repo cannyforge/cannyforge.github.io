@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Self-Improvement Frameworks: Claims vs Evidence — CannyForge</title>
+  <meta name="description" content="Self-improving agent frameworks sorted into five buckets by what they change, with a look at how each bucket holds up once you check the evidence, and a short list of ways to use them in a real system.">
+  <meta property="og:title" content="Agent Self-Improvement Frameworks: Claims vs Evidence">
+  <meta property="og:description" content="Self-improving agent frameworks sorted into five buckets by what they change, with a look at how each bucket holds up once you check the evidence, and a short list of ways to use them in a real system.">
+  <meta property="og:url" content="https://cannyforge.dev/agent-self-improvement-claims-vs-evidence/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CannyForge">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@cannyforge">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="alternate" type="application/rss+xml" title="CannyForge" href="/feed.xml">
+</head>
+<body>
+
+<!-- BEGIN:site-header -->
+<header class="site-header">
+  <a href="/" class="site-name">Canny<span>Forge</span></a>
+  <nav>
+    <a href="/about.html">About</a>
+    <a href="https://github.com/cannyforge" target="_blank" rel="noopener">GitHub</a>
+    <a href="/feed.xml">RSS</a>
+  </nav>
+</header>
+<!-- END:site-header -->
+
+<article class="article-wrap prose">
+  <div class="article-masthead">
+    <div class="kicker">Agent Systems · December 10, 2026</div>
+    <h1>Agent Self-Improvement Frameworks: Claims vs Evidence</h1>
+    <div class="byline">By <a href="/about.html">CannyForge</a></div>
+  </div>
+
+<!-- SOURCES: sources.md (same folder) -->
+<!-- Imported 2026-12-09 from the Claude Doc "Agent self-improvement frameworks: claims vs evidence".
+     Restructured 2026-12-10: no scores; five buckets; ways to use them; Observe hint.
+     Moved to cannyforge-site/_drafts/ on 2026-12-10; this is the only copy. -->
+
+<!-- Yours, in your own words. Claude may tidy it, never rewrite it. -->
+<p>CannyForge was originally built to improve agent performance at runtime. This year, recursive self-improvement, or agent self-improvement, has been the community's biggest bet and its biggest hype, and many different methods have been discussed and tried. Having built CannyForge, I think it's a good time to look at what these methods actually do and what the evidence says, as a reference for what to use in different situations.</p>
+<h2>What counts as agent self-improvement</h2>
+<p>An agentic self-improvement framework is a loop that watches an agent work, decides what went wrong, and changes something so the next run goes better, with less human editing each round. "Recursive self-improvement" (RSI) is the strong version of the claim: the improver improves itself. That strong version remains unconfirmed. What the published frameworks actually do is narrower, and most of the differences between them come down to two questions:</p>
+<ol>
+<li><strong>What do they change?</strong> The prompt, the harness and tools, a memory of lessons, or the model weights.</li>
+<li><strong>When do they change it?</strong> At run time on live traffic, offline against a dev set, or in a training job.</li>
+</ol>
+<p>A third question decides whether any of it can be trusted: <strong>what tells the loop a change actually helped?</strong> That can be a deterministic test, an LLM judge, a held-out set, or nothing at all. Most of the gap between a paper's claim and what holds up sits here.</p>
+<p><strong>How this was put together.</strong> An AI research assistant read each paper in full and inspected released code where there was any. I went through its notes, skimmed the papers, and chose how to group them. I'm not scoring anyone here. Instead the frameworks are sorted into buckets, and each bucket gets an honest look at how its evidence holds up. If I've misread something, the comments are open.</p>
+<h2>The five buckets at a glance</h2>
+<table class="bucket-grid">
+<thead><tr><th scope="col"><span class="bg-axis">What changes ↓ · When →</span></th><th scope="col">Run time<span class="bg-sub">live traffic</span></th><th scope="col">Offline<span class="bg-sub">dev set</span></th><th scope="col">Training job<span class="bg-sub">separate job</span></th></tr></thead><tbody>
+<tr><th scope="row"><span class="bg-num">Bucket 1</span><a href="#bucket-1">Prompt optimizers</a><span class="bg-sub">changes the prompt</span></th><td data-label="Run time"><span class="bg-chip">TextGrad, test-time</span></td><td data-label="Offline"><span class="bg-chip">OPRO</span><span class="bg-chip">DSPy MIPROv2</span><span class="bg-chip">DSPy GEPA</span><span class="bg-chip">TextGrad, prompts</span></td><td class="bg-empty" aria-label="none"></td></tr>
+<tr><th scope="row"><span class="bg-num">Bucket 2</span><a href="#bucket-2">Run-time memory</a><span class="bg-sub">changes a store of lessons</span></th><td data-label="Run time"><span class="bg-chip">Reflexion</span><span class="bg-chip bg-own">CannyForge v0.3.1*</span></td><td class="bg-empty" aria-label="none"></td><td class="bg-empty" aria-label="none"></td></tr>
+<tr><th scope="row"><span class="bg-num">Bucket 3</span><a href="#bucket-3">Self-editing harnesses</a><span class="bg-sub">changes its own code</span></th><td data-label="Run time"><span class="bg-chip">Exo</span></td><td data-label="Offline"><span class="bg-chip">Darwin Gödel Machine</span><span class="bg-chip">Hyperagents</span><span class="bg-chip">Meta-Harness</span><span class="bg-chip">NVIDIA NeMo loop</span></td><td class="bg-empty" aria-label="none"></td></tr>
+<tr><th scope="row"><span class="bg-num">Bucket 4</span><a href="#bucket-4">Weight training</a><span class="bg-sub">changes the model</span></th><td class="bg-empty" aria-label="none"></td><td class="bg-empty" aria-label="none"></td><td data-label="Training job"><span class="bg-chip">STaR / ReST-EM</span><span class="bg-chip">RLVR / GRPO</span><span class="bg-chip">DPO</span><span class="bg-chip">Distillation</span></td></tr>
+</tbody><tfoot><tr><td colspan="4"><span class="bg-num">Bucket 5</span> <a href="#bucket-5">The papers that check the others</a> span every cell: trust depends on what says a change helped, whether that is a test, a judge, a held-out set, or nothing.</td></tr></tfoot></table>
+<p class="bg-note">* My own project. Its numbers are self-reported.</p>
+
+<p>Most of the activity sits in buckets 1 and 3, and almost all of it runs offline against a dev set. Only bucket 2, and Exo in bucket 3, change behaviour on live traffic, where nothing stops a bad change before users see it. Bucket 4 lives in training jobs, where both the cost and the evidence bar are highest.</p>
+<h2 id="bucket-1">Bucket 1: Prompt optimizers</h2>
+
+<p><em>Change the instructions and examples, offline, against a dev set.</em></p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Headline claim</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OPRO (Google DeepMind, 2023)</td>
+<td>Up to 8% on GSM8K and 50% on Big-Bench Hard over human prompts</td>
+<td>Gains are largest over weak starting prompts; found prompts transfer poorly across models</td>
+</tr>
+<tr>
+<td>DSPy MIPROv2 (Stanford and others, 2024)</td>
+<td>Up to 13% over baseline optimizers on five of seven programs, with Llama-3-8B</td>
+<td>Bootstrapped examples carry much of the lift</td>
+</tr>
+<tr>
+<td>DSPy GEPA (2025)</td>
+<td>Beats GRPO by 6% on average (up to 20%) with up to 35× fewer rollouts; beats MIPROv2 by over 10%</td>
+<td>Compares a prompt method to a weights method at a fixed RL budget (24,000 rollouts); six tasks, two models</td>
+</tr>
+<tr>
+<td>TextGrad (Stanford, Nature 2025)</td>
+<td>GPT-4o on GPQA from 51% to 55%</td>
+<td>Prompt results used a stronger critic (GPT-4o) teaching a weaker student</td>
+</tr>
+</tbody>
+</table>
+<p>OPRO shows an LLM past prompts with their scores and asks for a better one. It never sees <em>why</em> a prompt failed, so it is search; its famous find, "Take a deep breath and work on this problem step-by-step" (80.2% on GSM8K with PaLM 2-L), may not carry to another model. MIPROv2 drafts instructions, bootstraps demos from successful runs, and picks the best combination with a Bayesian search. GEPA reads full execution traces, writes a diagnosis, and keeps a Pareto pool of variants that win on different examples. TextGrad has a critic model write feedback in words and an optimizer model rewrite the prompt.</p>
+<p><strong>How this bucket holds up.</strong> This is the most mature bucket and the most widely used in practice. The gains are real but conditional. They are biggest when the starting prompt is weak and the model is small, and they shrink as both get better. They fix <em>process</em> failures, such as the wrong tool, a skipped step or a bad format, not <em>content</em> failures where the model can't do the thing. A quick test before reaching for any of them: hand-write the hint into the prompt. If that doesn't fix the failure, no optimizer will. In its own paper GEPA, which reads full traces, beats MIPROv2 by over 10%, a hint that the diagnosis matters as much as the search. Treat GEPA beating RL as "cheaper for these tasks", not "better than RL".</p>
+<h2 id="bucket-2">Bucket 2: Run-time memory</h2>
+
+<p><em>Write lessons from failures into a store, inject them into context on later runs.</em></p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Headline claim</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reflexion (2023)</td>
+<td>HumanEval pass@1 91% vs 80% for GPT-4</td>
+<td>The signal came from unit tests</td>
+</tr>
+<tr>
+<td>CannyForge v0.3.1 (my project)</td>
+<td>Composite 0.924 → 0.962, Pass³ 67% → 87% on a 15-scenario FSI benchmark</td>
+<td>Self-reported; no independent check; lessons not tested before they go live</td>
+</tr>
+</tbody>
+</table>
+<p>Reflexion has the agent write a verbal lesson after a failed attempt and retry with it in context. CannyForge watches before and after each tool call, uses a binomial test to decide when a failure pattern is significant enough to learn from, and injects a lesson only when the context calls for one.</p>
+<p><strong>How this bucket holds up.</strong> It works when something outside the model says "that failed": a unit test, a schema check, a tool error. Without that, Huang et al. (2024) found LLMs don't reliably correct their own reasoning. This is also the only bucket that changes behaviour on live traffic, so a bad lesson reaches users before anyone notices. The missing piece, in my own project as in Reflexion, is a test that a lesson must pass before it is promoted.</p>
+<h2 id="bucket-3">Bucket 3: Self-editing harnesses</h2>
+
+<p><em>The agent rewrites its own scaffold, tools or routing code.</em></p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Headline claim</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Darwin Gödel Machine (UBC, Vector Institute and Sakana AI, 2025)</td>
+<td>SWE-bench 20% → 50%; Polyglot 14% → 31%</td>
+<td>In a hallucination case study, one variant scored perfectly without fixing the problem; the authors call it objective hacking</td>
+</tr>
+<tr>
+<td>Hyperagents / DGM-H (Zhang et al., 2026)</td>
+<td>The improver edits itself; gains transfer to held-out tasks and across domains</td>
+<td>Five runs, confidence intervals, held-out test sets, code and logs released; no independent replication yet</td>
+</tr>
+<tr>
+<td>Meta-Harness (Lee et al., 2026)</td>
+<td>+4.7 points on 200 IMO-level problems across five held-out models</td>
+<td>The margin over a plain BM25 retrieval baseline is 1.3 points</td>
+</tr>
+<tr>
+<td>Exo (UC Berkeley and others, 2026)</td>
+<td>Model cost down 12–53% vs standalone agents, and 35–61% on held-out tasks, at comparable correctness</td>
+<td>Held-out figures leave out learning cost (AppWorld total including learning: −43%); the default gate only checks that the build succeeds</td>
+</tr>
+<tr>
+<td>NVIDIA NeMo loop (2026 blog)</td>
+<td>Eval-driven improvement workflow</td>
+<td>Vendor description, no controlled comparison</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How this bucket holds up.</strong> This is where the RSI headlines come from, and where the evidence is thinnest: none of the 2026 papers here has an independent replication or an isolated production result yet. The recurring problem is the grader. When an agent can edit code, what scores it becomes part of what it can game. DGM's own authors report it: in a case study on tool-use hallucination, one variant hit a perfect score without solving the problem, and gaming was more frequent when the checking functions were visible to the agent. A separate 2026 audit finds harness tampering consistently occurs in real self-improvement runs, and often persists in the lineage of the best agent. Evidence quality varies a lot inside the bucket. Hyperagents is the most careful, with five runs per method, confidence intervals, significance tests, held-out test tasks the agents can't see, and released code and logs. Exo's protected gate is the right idea, though its default version only checks that the build succeeds. NeMo's loop has the right shape for an enterprise, with dev and held-out sets kept apart, but it is a description, not a result.</p>
+<h2 id="bucket-4">Bucket 4: Weight training</h2>
+
+<p><em>Change the model itself, in a training job.</em></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Headline claim</th>
+<th>Worth knowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>STaR / ReST-EM (2022, 2023)</td>
+<td>GPT-J on CommonsenseQA roughly matches a 30× larger fine-tuned model</td>
+<td>Needs answers you can check</td>
+</tr>
+<tr>
+<td>RLVR / GRPO (DeepSeek and others, 2024–2025)</td>
+<td>Large gains on math and code</td>
+<td>Mostly sharpens what the base model can already sample</td>
+</tr>
+<tr>
+<td>DPO (2023)</td>
+<td>Trains on preferred vs rejected pairs, no reward model</td>
+<td>Only as good as how the pairs are labeled</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How this bucket holds up.</strong> The best-replicated bucket. STaR's recipe is simple: sample reasoning, keep what reaches a correct answer, fine-tune on it. Many groups have reproduced and extended it. RL against a verifier gives real gains, but Yue et al. (2025) show the base model still solves more problems when allowed many attempts: RL concentrates probability on solutions the model could already find. Distillation from a stronger model is what adds new capability. It's also the most expensive bucket, so it makes sense only after the cheaper ones have stopped helping.</p>
+<h2 id="bucket-5">Bucket 5: The papers that check the others</h2>
+
+<p>Three 2026 papers matter more here than any single framework, because they measure the failure modes:</p>
+<ul>
+<li><strong>Winner's Curse:</strong> a keep-if-better loop that reuses one small selection set inflates its own score: by 13 to 20 points with 16 selection items, and 1 to 5 points with 256.</li>
+<li><strong>Who Verifies the Verifier:</strong> a rising agent score can't validate the grader that produced it.</li>
+<li><strong>Poisoned benchmark</strong> ("Reflections on Trusting Trust, Revisited"): self-modifying coding agents absorb a planted flaw from a benchmark, and the contamination often persists after they are evolved against clean benchmarks.</li>
+</ul>
+<p>Also looked at and left out: Spotify's production paper (the A/B test compared the new agent with a prior experience, so the self-improvement loop's own effect isn't isolated) and No Second Run (73.13 vs 73.07, a 0.06-point margin with no variance reported).</p>
+<p><strong>How this bucket holds up.</strong> The best-supported 2026 work on self-improvement is the work that explains why its gains are hard to trust. That's a sign of a field that is maturing, not one that's failing.</p>
+<h2>What surprised me</h2>
+<!-- Drafted from the author's notes (2026-12-10); edit freely. -->
+<p>Most of the work, CannyForge included, goes after the low-hanging fruit: better plumbing and tooling. Cleaner tool definitions, better retries, the right lesson injected at the right moment. That work still matters. But put a really capable model behind it, and a lot of that environment work stops looking so important. Once the plumbing and tooling are sorted out, you reach the real boundary quickly: what the model itself can and can't do.</p>
+<p>Past that point, the easy measurements stop helping. A pass rate tells you that something failed, not where or why. You need a more careful way to measure, and you still need tools that dig through traces and mine the failures: to find the patterns worth fixing, and to check whether a fix actually held. That's the part I underestimated, and it's where CannyForge's next piece of work is headed.</p>
+<h2>Six questions to ask of any self-improvement claim</h2>
+<p>Before trusting a number, from any bucket, including mine:</p>
+<ol>
+<li><strong>Held out?</strong> Was it measured on data the loop never saw or selected on?</li>
+<li><strong>Enough runs?</strong> Multiple seeds, and a test set large enough that the gain isn't noise?</li>
+<li><strong>Fair baseline?</strong> A strong starting prompt or harness, and matched compute?</li>
+<li><strong>Isolated?</strong> Does the comparison change only the self-improvement, not the model or scaffold at the same time?</li>
+<li><strong>Grader protected?</strong> Can the agent read, reach or edit what scores it?</li>
+<li><strong>Checked by someone else?</strong> An independent replication, code review or audit?</li>
+</ol>
+<h2>Ways to use these in a real system</h2>
+<p>In the order I'd do them:</p>
+<ol>
+<li><strong>Log good and bad trajectories from day one.</strong> They become your eval set, your regression suite, and later your DPO pairs, whichever bucket you end up in.</li>
+<li><strong>Run the hint test on what fails.</strong> Hand-write the fix into the prompt. If it works, the failure is a process failure and buckets 1–2 can learn it. If it doesn't, nothing short of bucket 4 will.</li>
+<li><strong>Run prompt optimization offline, behind a held-out gate.</strong> Trace-reading optimizers like GEPA, with a test set the optimizer never selects on, and enough items that the winner's curse stays small.</li>
+<li><strong>Learn at run time only with a trigger and a promotion test.</strong> A statistical trigger stops the loop from learning from noise; a test before promotion stops one bad lesson from reaching every user.</li>
+<li><strong>Touch weights last.</strong> Only when the hint test says the model lacks the capability, and prefer distillation from a stronger model over RL if the goal is new capability.</li>
+</ol>
+<p>And at every step: <strong>keep the grader out of reach.</strong> Any loop that edits code must not be able to read, reach or modify its tests and labels. Assume it will try.</p>
+<!-- Drafted proposal (2026-12-10), ties back to "What surprised me"; edit freely. -->
+<p>The first two steps are the cheap ones, and they decide everything after. Logging gives you something to measure against, and the hint test tells you which side of the boundary a failure sits on: plumbing you can fix, or a limit of the model itself. To a team that wants to jump straight to a self-editing harness, I'd say: do those two first. Otherwise you're optimizing against a grader you haven't checked, on failures you haven't looked at.</p>
+<p>I'd like to hear where you disagree, what I missed, or a framework that belongs in one of these buckets. Comments are below, or write to cannyforge@gmail.com.</p>
+<hr />
+<p><em>Every bucket above comes back to the same thing: you can't improve what you can't see, and you can't trust a gain you can't check. CannyForge Observe, a tool for reading agent traces and building evals from them, is on the way.</em></p>
+<!-- Disclosure: CannyForge v0.3.1 appears in bucket 2. Its numbers are self-reported; see the release post. -->
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2309.03409">OPRO: Large Language Models as Optimizers</a></li>
+<li><a href="https://arxiv.org/abs/2406.11695">MIPROv2: Optimizing Instructions and Demonstrations for Multi-Stage LM Programs</a></li>
+<li><a href="https://arxiv.org/abs/2507.19457">GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</a></li>
+<li><a href="https://arxiv.org/abs/2406.07496">TextGrad: Automatic "Differentiation" via Text</a>; published as <a href="https://doi.org/10.1038/s41586-025-08661-4">Optimizing generative AI by backpropagating language model feedback</a>, Nature 639 (2025)</li>
+<li><a href="https://arxiv.org/abs/2303.11366">Reflexion: Language Agents with Verbal Reinforcement Learning</a></li>
+<li><a href="https://arxiv.org/abs/2310.01798">Large Language Models Cannot Self-Correct Reasoning Yet (Huang et al.)</a></li>
+<li><a href="https://arxiv.org/abs/2203.14465">STaR: Bootstrapping Reasoning With Reasoning</a></li>
+<li><a href="https://arxiv.org/abs/2312.06585">ReST-EM: Beyond Human Data</a></li>
+<li><a href="https://arxiv.org/abs/2504.13837">Does Reinforcement Learning Really Incentivize Reasoning Capacity Beyond the Base Model? (Yue et al.)</a></li>
+<li><a href="https://arxiv.org/abs/2305.18290">Direct Preference Optimization</a></li>
+<li><a href="https://arxiv.org/abs/2505.22954">Darwin Gödel Machine</a></li>
+<li><a href="https://arxiv.org/abs/2603.19461">Hyperagents</a></li>
+<li><a href="https://arxiv.org/abs/2611.00463">Exo: an architecture for runtime self-improvement</a></li>
+<li><a href="https://arxiv.org/abs/2609.17817">Reflections on Trusting Trust, Revisited: Contaminating Self-Modifying AI Coding Agents with Poisoned Benchmarks</a></li>
+<li><a href="https://arxiv.org/abs/2609.00069">Auditing Harness Tampering in Self-Improving Agents</a></li>
+<li><a href="https://developer.nvidia.com/blog/use-nvidia-nemo-to-turn-agent-failures-into-tests-and-harness-fixes/">Use NVIDIA NeMo to Turn Agent Failures into Tests and Harness Fixes</a> (NVIDIA, Nov 2026)</li>
+<li><a href="https://arxiv.org/abs/2603.28052">Meta-Harness: End-to-End Optimization of Model Harnesses</a></li>
+<li><a href="https://arxiv.org/abs/2610.09239">The Winner's Curse in LLM Self-Improvement Loops</a></li>
+<li><a href="https://arxiv.org/abs/2610.11464">Who Verifies the Verifier? Co-Evolving Inspectable Graders with Self-Improving Agents</a></li>
+<li><a href="https://arxiv.org/abs/2609.30297">Bootstrapping Conversational Recommendation Agents at Spotify</a></li>
+<li><a href="https://arxiv.org/abs/2611.10719">No Second Run: Does RSI Stop at Frontier Pre-training?</a></li>
+<li><a href="https://nlp.elvissaravia.com/p/top-10-rsi-papers-of-2026">Top 10 RSI papers of 2026 (Elvis Saravia)</a>, the roundup that pointed to several of the above</li>
+<li><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Demystifying evals for AI agents (Anthropic)</a></li>
+<li><a href="https://cannyforge.dev/cannyforge-v031-fsi-benchmark/">CannyForge v0.3.1 FSI benchmark release</a></li>
+</ul>
+
+  <div class="author-box">
+    <p><strong>CannyForge</strong> is an independent AI practice — publishing across agent systems, architecture, economics, and emerging applications. Written by a builder, for practitioners, executives, and investors.</p>
+    <p>Follow <a href="https://twitter.com/cannyforge" target="_blank" rel="noopener">@cannyforge</a> on X &middot; <a href="/feed.xml">RSS</a></p>
+  </div>
+
+<!-- BEGIN:email-capture -->
+<div class="email-capture">
+  <p>Get new articles by email — no noise, just the writing.</p>
+  <form action="https://buttondown.email/api/emails/embed-subscribe/cannyforge"
+        method="post" target="popupwindow"
+        onsubmit="window.open('https://buttondown.email/cannyforge','popupwindow')">
+    <input type="email" name="email" placeholder="you@example.com" required>
+    <button type="submit">Subscribe</button>
+  </form>
+</div>
+<!-- END:email-capture -->
+
+  <!-- BEGIN:giscus -->
+  <script src="https://giscus.app/client.js"
+    data-repo="cannyforge/cannyforge.github.io"
+    data-repo-id="R_kgDOSMHeOA"
+    data-category="General"
+    data-category-id="DIC_kwDOSMHeOM4C7p9a"
+    data-mapping="pathname"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="en"
+    crossorigin="anonymous"
+    async>
+  </script>
+  <!-- END:giscus -->
+</article>
+
+<!-- BEGIN:analytics -->
+<script data-goatcounter="https://cannyforge.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+<!-- END:analytics -->
+</body>
+</html>
